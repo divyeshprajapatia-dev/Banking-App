@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Local Banking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Login View -->
+    <div id="loginView" class="view-container active">
+        <div class="glass-card login-card">
+            <h1>Welcome to Vault</h1>
+            <p class="subtitle">Secure Local Banking</p>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="primary-btn">Log In</button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <form id="registerForm" class="mt-4">
+                <div class="input-group">
+                    <label for="regUsername">New Username</label>
+                    <input type="text" id="regUsername" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="regPassword">New Password</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <button type="submit" class="secondary-btn">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Dashboard View -->
+    <div id="userDashboardView" class="view-container hidden">
+        <nav class="navbar glass-nav">
+            <div class="logo">Vault</div>
+            <div class="nav-right">
+                <span id="userNameDisplay">User</span>
+                <button id="userLogoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </nav>
+
+        <main class="dashboard-content">
+            <div class="balance-card glass-card">
+                <h2>Total Balance</h2>
+                <h1 id="userBalance">$0.00</h1>
+            </div>
+
+            <div class="actions-grid">
+                <div class="action-card glass-card">
+                    <h3>Deposit</h3>
+                    <div class="input-group row-group">
+                        <span class="currency-symbol">$</span>
+                        <input type="number" id="depositAmount" min="0.01" step="0.01">
+                        <button id="depositBtn" class="primary-btn sm">Deposit</button>
+                    </div>
+                </div>
+
+                <div class="action-card glass-card">
+                    <h3>Withdraw</h3>
+                    <div class="input-group row-group">
+                        <span class="currency-symbol">$</span>
+                        <input type="number" id="withdrawAmount" min="0.01" step="0.01">
+                        <button id="withdrawBtn" class="primary-btn sm">Withdraw</button>
+                    </div>
+                </div>
+
+                <div class="action-card glass-card span-2">
+                    <h3>Transfer</h3>
+                    <div class="input-group row-group">
+                        <input type="number" id="transferToUserId" placeholder="To User ID">
+                        <span class="currency-symbol">$</span>
+                        <input type="number" id="transferAmount" min="0.01" step="0.01" placeholder="Amount">
+                        <button id="transferBtn" class="primary-btn sm">Transfer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="transactions-section glass-card mt-4">
+                <h3>Recent Transactions</h3>
+                <div class="table-container">
+                    <table id="userTransactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Dashboard View -->
+    <div id="adminDashboardView" class="view-container hidden">
+        <nav class="navbar glass-nav admin-nav">
+            <div class="logo">Vault <span class="badge">Admin</span></div>
+            <div class="nav-right">
+                <span>Admin</span>
+                <button id="adminLogoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </nav>
+
+        <main class="dashboard-content">
+            <div class="glass-card mt-4">
+                <h3>All Users</h3>
+                <div class="table-container">
+                    <table id="adminUsersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-card mt-4">
+                <h3>All Global Transactions</h3>
+                <div class="table-container">
+                    <table id="adminTransactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Tx ID</th>
+                                <th>User ID</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
