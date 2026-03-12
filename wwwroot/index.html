@@ -3,169 +3,392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Local Banking</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>Vault — Secure Banking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-    <!-- Notification Toast -->
-    <div id="toast" class="toast hidden"></div>
+<!-- ── Toast ──────────────────────────────────────────────────────── -->
+<div id="toast" class="toast hidden"></div>
 
-    <!-- Login View -->
-    <div id="loginView" class="view-container active">
-        <div class="glass-card login-card">
-            <h1>Welcome to Vault</h1>
-            <p class="subtitle">Secure Local Banking</p>
-            
-            <form id="loginForm">
-                <div class="input-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" required autocomplete="off">
-                </div>
-                <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" required>
-                </div>
-                <button type="submit" class="primary-btn">Log In</button>
-            </form>
-
-            <div class="divider">or</div>
-
-            <form id="registerForm" class="mt-4">
-                <div class="input-group">
-                    <label for="regUsername">New Username</label>
-                    <input type="text" id="regUsername" required autocomplete="off">
-                </div>
-                <div class="input-group">
-                    <label for="regPassword">New Password</label>
-                    <input type="password" id="regPassword" required>
-                </div>
-                <button type="submit" class="secondary-btn">Register</button>
-            </form>
+<!-- ── Modal Backdrop ─────────────────────────────────────────────── -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalBox" class="modal-box">
+        <div class="modal-header">
+            <h4 id="modalTitle">Confirm</h4>
+            <button class="modal-close" id="modalCloseBtn">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+        <div class="modal-footer">
+            <button id="modalCancelBtn" class="btn btn-ghost">Cancel</button>
+            <button id="modalConfirmBtn" class="btn btn-danger">Confirm</button>
         </div>
     </div>
+</div>
 
-    <!-- User Dashboard View -->
-    <div id="userDashboardView" class="view-container hidden">
-        <nav class="navbar glass-nav">
-            <div class="logo">Vault</div>
-            <div class="nav-right">
-                <span id="userNameDisplay">User</span>
-                <button id="userLogoutBtn" class="logout-btn">Logout</button>
+<!-- ── Drawer (user transaction history panel) ────────────────────── -->
+<div id="drawerBackdrop" class="drawer-backdrop hidden">
+    <div id="drawer" class="drawer">
+        <div class="drawer-header">
+            <div>
+                <p class="drawer-eyebrow">Transaction History</p>
+                <h4 id="drawerTitle">User</h4>
             </div>
+            <button class="modal-close" id="drawerCloseBtn">✕</button>
+        </div>
+        <div id="drawerContent" class="drawer-content"></div>
+    </div>
+</div>
+
+<!-- ════════════════════════════ AUTH VIEW ═══════════════════════════ -->
+<div id="loginView" class="view active">
+    <div class="auth-wrap">
+        <!-- Brand mark -->
+        <div class="auth-brand">
+            <svg class="auth-logo" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="8" fill="url(#lg)"/>
+                <path d="M8 13h16v11a2 2 0 01-2 2H10a2 2 0 01-2-2V13z" stroke="white" stroke-width="1.5"/>
+                <path d="M12 13V10a4 4 0 018 0v3" stroke="white" stroke-width="1.5"/>
+                <circle cx="16" cy="18" r="1.5" fill="white"/>
+                <defs>
+                  <linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
+                    <stop stop-color="#6366f1"/>
+                    <stop offset="1" stop-color="#4f46e5"/>
+                  </linearGradient>
+                </defs>
+            </svg>
+            <span class="auth-brand-name">Vault</span>
+        </div>
+
+        <div class="auth-card">
+            <!-- LOGIN PANEL -->
+            <div id="loginPanel" class="auth-panel shown">
+                <h2>Sign in</h2>
+                <p class="auth-sub">Enter your credentials to access your account</p>
+                <form id="loginForm">
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="e.g. john_doe" required autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary full" id="loginBtn">Sign In →</button>
+                </form>
+                <p class="auth-footer">No account? <button class="link-btn" id="showRegisterBtn">Create one</button></p>
+            </div>
+
+            <!-- REGISTER PANEL -->
+            <div id="registerPanel" class="auth-panel">
+                <h2>Create account</h2>
+                <p class="auth-sub">Set up your Vault banking account</p>
+                <form id="registerForm">
+                    <div class="field">
+                        <label for="regUsername">Username</label>
+                        <input type="text" id="regUsername" placeholder="Min. 3 characters" required autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" placeholder="Min. 4 characters" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary full" id="registerBtn">Create Account →</button>
+                </form>
+                <p class="auth-footer">Have an account? <button class="link-btn" id="showLoginBtn">Sign in</button></p>
+            </div>
+        </div>
+        <p class="auth-legal">Protected by 256-bit encryption &nbsp;·&nbsp; FDIC-style local storage</p>
+    </div>
+</div>
+
+<!-- ════════════════════════════ USER DASHBOARD ══════════════════════ -->
+<div id="userDashboardView" class="view hidden">
+    <!-- Topbar -->
+    <header class="topbar">
+        <div class="topbar-brand">
+            <svg class="topbar-logo" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="7" fill="url(#lg2)"/>
+                <path d="M8 13h16v11a2 2 0 01-2 2H10a2 2 0 01-2-2V13z" stroke="white" stroke-width="1.5"/>
+                <path d="M12 13V10a4 4 0 018 0v3" stroke="white" stroke-width="1.5"/>
+                <circle cx="16" cy="18" r="1.5" fill="white"/>
+                <defs>
+                  <linearGradient id="lg2" x1="0" y1="0" x2="32" y2="32">
+                    <stop stop-color="#6366f1"/><stop offset="1" stop-color="#4f46e5"/>
+                  </linearGradient>
+                </defs>
+            </svg>
+            <span>Vault</span>
+        </div>
+        <nav class="topbar-tabs">
+            <button class="tab-btn active" data-tab="overview">Overview</button>
+            <button class="tab-btn" data-tab="transactions">Transactions</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
         </nav>
+        <div class="topbar-right">
+            <div class="avatar" id="userAvatar">U</div>
+            <span id="userNameDisplay" class="topbar-username"></span>
+            <button id="userLogoutBtn" class="btn btn-ghost sm">Sign Out</button>
+        </div>
+    </header>
 
-        <main class="dashboard-content">
-            <div class="balance-card glass-card">
-                <h2>Total Balance</h2>
-                <h1 id="userBalance">$0.00</h1>
+    <main class="page-content">
+        <!-- Frozen banner -->
+        <div id="frozenBanner" class="frozen-banner hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Your account has been frozen by an administrator. All transactions are suspended. Please contact support.
+        </div>
+
+        <!-- ── OVERVIEW TAB ── -->
+        <div id="tab-overview" class="tab-content shown">
+            <!-- Account summary strip -->
+            <div class="account-strip">
+                <div class="account-strip-left">
+                    <p class="strip-label">Current Balance</p>
+                    <p class="strip-balance" id="userBalance">$0.00</p>
+                    <p class="strip-acct" id="userAccountNumber">Account: ··········</p>
+                </div>
+                <div class="account-strip-right">
+                    <div class="strip-stat">
+                        <span class="strip-stat-val" id="txCount">0</span>
+                        <span class="strip-stat-lbl">Transactions</span>
+                    </div>
+                    <div class="strip-stat">
+                        <span class="strip-stat-val" id="memberSince">—</span>
+                        <span class="strip-stat-lbl">Member since</span>
+                    </div>
+                </div>
             </div>
 
-            <div class="actions-grid">
-                <div class="action-card glass-card">
-                    <h3>Deposit</h3>
-                    <div class="input-group row-group">
-                        <span class="currency-symbol">$</span>
-                        <input type="number" id="depositAmount" min="0.01" step="0.01">
-                        <button id="depositBtn" class="primary-btn sm">Deposit</button>
+            <!-- Actions row -->
+            <div class="actions-row">
+                <!-- Deposit -->
+                <div class="action-card" id="actionDeposit">
+                    <p class="action-label">Deposit</p>
+                    <div class="action-input-row">
+                        <span class="currency-mark">$</span>
+                        <input type="number" id="depositAmount" min="0.01" step="0.01" placeholder="0.00">
+                        <button id="depositBtn" class="btn btn-success sm">Deposit</button>
                     </div>
                 </div>
-
-                <div class="action-card glass-card">
-                    <h3>Withdraw</h3>
-                    <div class="input-group row-group">
-                        <span class="currency-symbol">$</span>
-                        <input type="number" id="withdrawAmount" min="0.01" step="0.01">
-                        <button id="withdrawBtn" class="primary-btn sm">Withdraw</button>
+                <!-- Withdraw -->
+                <div class="action-card" id="actionWithdraw">
+                    <p class="action-label">Withdraw</p>
+                    <div class="action-input-row">
+                        <span class="currency-mark">$</span>
+                        <input type="number" id="withdrawAmount" min="0.01" step="0.01" placeholder="0.00">
+                        <button id="withdrawBtn" class="btn btn-danger sm">Withdraw</button>
                     </div>
                 </div>
-
-                <div class="action-card glass-card span-2">
-                    <h3>Transfer</h3>
-                    <div class="input-group row-group">
-                        <input type="number" id="transferToUserId" placeholder="To User ID">
-                        <span class="currency-symbol">$</span>
-                        <input type="number" id="transferAmount" min="0.01" step="0.01" placeholder="Amount">
-                        <button id="transferBtn" class="primary-btn sm">Transfer</button>
+                <!-- Transfer -->
+                <div class="action-card wide" id="actionTransfer">
+                    <p class="action-label">Transfer Funds</p>
+                    <div class="action-input-row">
+                        <input type="number" id="transferToUserId" placeholder="Recipient User ID" class="id-input">
+                        <span class="currency-mark">$</span>
+                        <input type="number" id="transferAmount" min="0.01" step="0.01" placeholder="0.00">
+                        <button id="transferBtn" class="btn btn-primary sm">Send</button>
                     </div>
                 </div>
             </div>
 
-            <div class="transactions-section glass-card mt-4">
-                <h3>Recent Transactions</h3>
-                <div class="table-container">
+            <!-- Recent transactions mini-list -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>Recent Transactions</h3>
+                    <button class="link-btn" id="viewAllTxBtn">View all →</button>
+                </div>
+                <div id="recentTxList" class="tx-list"></div>
+            </div>
+        </div>
+
+        <!-- ── TRANSACTIONS TAB ── -->
+        <div id="tab-transactions" class="tab-content">
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>All Transactions</h3>
+                    <span id="txTotalCount" class="badge-count"></span>
+                </div>
+                <div class="table-wrap">
                     <table id="userTransactionsTable">
                         <thead>
                             <tr>
-                                <th>Date</th>
+                                <th>Reference</th>
+                                <th>Date &amp; Time</th>
                                 <th>Type</th>
                                 <th>Description</th>
-                                <th>Amount</th>
+                                <th class="text-right">Amount</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <!-- Populated via JS -->
-                        </tbody>
+                        <tbody></tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SETTINGS TAB ── -->
+        <div id="tab-settings" class="tab-content">
+            <div class="settings-grid">
+                <!-- Account info -->
+                <div class="section-card">
+                    <h3 class="section-card-title">Account Information</h3>
+                    <div class="info-rows">
+                        <div class="info-row"><span>Username</span><strong id="settingsUsername">—</strong></div>
+                        <div class="info-row"><span>Account Number</span><strong id="settingsAcctNum">—</strong></div>
+                        <div class="info-row"><span>Account Status</span><strong id="settingsStatus">Active</strong></div>
+                        <div class="info-row"><span>Member Since</span><strong id="settingsMemberSince">—</strong></div>
+                    </div>
+                </div>
+                <!-- Change password -->
+                <div class="section-card">
+                    <h3 class="section-card-title">Change Password</h3>
+                    <form id="changePasswordForm">
+                        <div class="field">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                        </div>
+                        <div class="field">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Min. 4 characters" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ════════════════════════════ ADMIN DASHBOARD ═════════════════════ -->
+<div id="adminDashboardView" class="view hidden">
+    <div class="admin-layout">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <svg viewBox="0 0 32 32" fill="none" width="24" height="24">
+                    <rect width="32" height="32" rx="7" fill="#6366f1"/>
+                    <path d="M8 13h16v11a2 2 0 01-2 2H10a2 2 0 01-2-2V13z" stroke="white" stroke-width="1.5"/>
+                    <path d="M12 13V10a4 4 0 018 0v3" stroke="white" stroke-width="1.5"/>
+                    <circle cx="16" cy="18" r="1.5" fill="white"/>
+                </svg>
+                <div>
+                    <p class="sidebar-appname">Vault</p>
+                    <p class="sidebar-role">Administration</p>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-btn active" data-section="overview">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 1116 0A8 8 0 012 10zm8-3a1 1 0 00-1 1v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V8a1 1 0 00-1-1z"/></svg>
+                    Dashboard
+                </button>
+                <button class="sidebar-btn" data-section="users">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 116 0 3 3 0 01-6 0zM17 16a5 5 0 00-10 0h10zM3 8a2 2 0 114 0 2 2 0 01-4 0zM1 18a4 4 0 018 0H1z"/></svg>
+                    Users
+                </button>
+                <button class="sidebar-btn" data-section="transactions">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 01.707.293L7 7.586l2.293-2.293a1 1 0 011.414 0L13 7.586l3.293-3.293a1 1 0 011.414 1.414l-4 4a1 1 0 01-1.414 0L10 7.414l-2.293 2.293a1 1 0 01-1.414 0l-4-4A1 1 0 013 4z" clip-rule="evenodd"/></svg>
+                    Transactions
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="adminLogoutBtn" class="btn btn-ghost sm full">Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- Admin Main Content -->
+        <main class="admin-main">
+            <!-- ── ADMIN OVERVIEW ── -->
+            <div id="admin-overview" class="admin-section shown">
+                <div class="page-header">
+                    <h2>Dashboard Overview</h2>
+                    <p class="page-sub">Platform-wide banking summary</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p class="stat-label">Total Users</p>
+                        <p class="stat-val" id="statUsers">—</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Frozen Accounts</p>
+                        <p class="stat-val danger" id="statFrozen">—</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Platform Balance</p>
+                        <p class="stat-val" id="statBalance">—</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Total Transactions</p>
+                        <p class="stat-val" id="statTxns">—</p>
+                    </div>
+                </div>
+
+                <!-- Quick recent transactions -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>Latest Activity</h3>
+                        <button class="link-btn" id="adminViewAllTxBtn">All transactions →</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="adminRecentTxTable">
+                            <thead><tr><th>Ref</th><th>User</th><th>Date</th><th>Type</th><th class="text-right">Amount</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── ADMIN USERS ── -->
+            <div id="admin-users" class="admin-section">
+                <div class="page-header">
+                    <h2>User Management</h2>
+                    <p class="page-sub">Manage accounts, balances, and access</p>
+                </div>
+                <div class="section-card">
+                    <div class="table-wrap">
+                        <table id="adminUsersTable">
+                            <thead>
+                                <tr>
+                                    <th>Account No.</th>
+                                    <th>Username</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Balance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── ADMIN TRANSACTIONS ── -->
+            <div id="admin-transactions" class="admin-section">
+                <div class="page-header">
+                    <h2>All Transactions</h2>
+                    <p class="page-sub">Full ledger across all accounts</p>
+                </div>
+                <div class="section-card">
+                    <div class="table-wrap">
+                        <table id="adminTransactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>User</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </main>
     </div>
+</div>
 
-    <!-- Admin Dashboard View -->
-    <div id="adminDashboardView" class="view-container hidden">
-        <nav class="navbar glass-nav admin-nav">
-            <div class="logo">Vault <span class="badge">Admin</span></div>
-            <div class="nav-right">
-                <span>Admin</span>
-                <button id="adminLogoutBtn" class="logout-btn">Logout</button>
-            </div>
-        </nav>
-
-        <main class="dashboard-content">
-            <div class="glass-card mt-4">
-                <h3>All Users</h3>
-                <div class="table-container">
-                    <table id="adminUsersTable">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Username</th>
-                                <th>Role</th>
-                                <th>Balance</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Populated via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="glass-card mt-4">
-                <h3>All Global Transactions</h3>
-                <div class="table-container">
-                    <table id="adminTransactionsTable">
-                        <thead>
-                            <tr>
-                                <th>Tx ID</th>
-                                <th>User ID</th>
-                                <th>Date</th>
-                                <th>Type</th>
-                                <th>Description</th>
-                                <th>Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Populated via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <script src="js/app.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
